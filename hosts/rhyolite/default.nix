@@ -1,8 +1,8 @@
 { inputs, pkgs, ... }:
 {
   imports = [
-    # Keep desktop packages out of remote-only builds.
-    # ./desktop.nix
+    ./desktop.nix
+    ./git.nix
     ./hardware-configuration.nix
   ];
 
@@ -49,7 +49,9 @@
   };
 
   services = {
+    btrfs.autoScrub.enable = true;
     resolved.enable = true;
+    smartd.enable = true;
     tailscale = {
       enable = true;
       openFirewall = true;
@@ -66,7 +68,6 @@
 
     services.rex = {
       enable = true;
-      tailscale.enable = true;
       extraListen = [ "tailnet://:7297" ];
     };
   };

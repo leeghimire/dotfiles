@@ -49,13 +49,13 @@
         x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
       };
 
-      darwinConfigurations."m4-macbook-air" = nix-darwin.lib.darwinSystem {
+      darwinConfigurations.darwin = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         specialArgs = { inherit inputs; };
         modules = [
           home-manager.darwinModules.home-manager
           ./hosts/common.nix
-          ./hosts/m4-macbook-air
+          ./hosts/darwin
         ];
       };
 

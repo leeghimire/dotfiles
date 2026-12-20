@@ -35,9 +35,6 @@ in
 
   home.sessionPath = [ "$HOME/.local/bin" ];
 
-  xdg.configFile."nvim".source = ./nvim;
-
-  programs.home-manager.enable = true;
   programs.nix-index-database.comma.enable = true;
   programs.starship.enable = true;
   programs.zoxide.enable = true;
@@ -45,6 +42,21 @@ in
   programs.bash = {
     enable = isLinux;
     package = null;
+    historyControl = [
+      "ignoreboth"
+      "erasedups"
+    ];
+    historyFileSize = 100000;
+    historySize = 100000;
+  };
+
+  programs.fish = {
+    enable = isDarwin;
+    shellInit = ''
+      if test -n "$REX_BIN_DIR"
+        fish_add_path --path --prepend --move "$REX_BIN_DIR"
+      end
+    '';
   };
 
   programs.zsh = {
@@ -74,29 +86,32 @@ in
     vimAlias = true;
     withPython3 = false;
     withRuby = false;
+    initLua = builtins.readFile ./nvim/init.lua;
     plugins = with pkgs.vimPlugins; [
       blink-cmp
       lean-nvim
-      lualine-nvim
       nvim-lspconfig
       nvim-web-devicons
       oil-nvim
       telescope-nvim
       vim-fugitive
-      (nvim-treesitter.withPlugins (p: with p; [
-        cpp
-        go
-        javascript
-        nix
-        python
-        rust
-        zig
-      ]))
+      (nvim-treesitter.withPlugins (
+        p: with p; [
+          c
+          cpp
+          css
+          go
+          html
+          javascript
+          nix
+          python
+          rust
+          tsx
+          typescript
+          zig
+        ]
+      ))
       (pkgs.neovimUtils.grammarToPlugin pkgs.tree-sitter-grammars.tree-sitter-lean)
     ];
   };
-
-  # Use the smaller binaries-only database; the module defaults to the full one.
-  programs.nix-index.package =
-    inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-small-db;
 }
